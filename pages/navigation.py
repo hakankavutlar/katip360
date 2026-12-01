@@ -5,6 +5,7 @@ MENU = [
     {"key": "payments", "label": "Ödemeler", "url": "/odemeler/", "icon": "payment"},
     {"key": "statements", "label": "Hesap Ekstreleri", "url": "/ekstreler/", "icon": "receipt"},
     {"key": "expenses", "label": "Giderler", "url": "/giderler/", "icon": "receipt"},
+    {"key": "treasury", "label": "Kasa ve Banka", "url": "/kasa/", "icon": "wallet"},
     {"key": "vehicles", "label": "Araçlar", "url": "/araclar/", "icon": "car"},
     {"key": "reports", "label": "Raporlar", "url": "/raporlar/", "icon": "chart"},
     {"key": "settings", "label": "Ayarlar", "url": "/ayarlar/", "icon": "settings"},

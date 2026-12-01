@@ -4,7 +4,7 @@ from uuid import uuid4
 from django.contrib.auth import get_user_model
 from django.test import TestCase, Client, override_settings
 from django.utils import timezone
-from .models import Site, Membership, Apartment, Person, Occupancy, Debt, DebtBatch, Payment, PaymentAllocation
+from .models import TreasuryAccount, Site, Membership, Apartment, Person, Occupancy, Debt, DebtBatch, Payment, PaymentAllocation
 from .debt_service import balances, site_debts
 from .payment_service import debt_rows, payment_rows, site_payments
 
@@ -14,6 +14,7 @@ class PaymentTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.today=timezone.localdate(); cls.site=Site.objects.create(name='A'); cls.other=Site.objects.create(name='B')
+        cls.bank=TreasuryAccount.objects.create(site=cls.site,name='Test banka',kind='bank',opening_on=cls.today-timedelta(days=90),opening_balance=10000,creator_name='test')
         cls.manager=get_user_model().objects.create_user(username='pay-manager'); cls.viewer=get_user_model().objects.create_user(username='pay-viewer')
         Membership.objects.create(user=cls.manager,site=cls.site,role='manager'); Membership.objects.create(user=cls.viewer,site=cls.site,role='viewer')
         cls.a=Apartment.objects.create(site=cls.site,number=1); cls.b=Apartment.objects.create(site=cls.site,number=2); cls.c=Apartment.objects.create(site=cls.other,number=1)
@@ -30,7 +31,7 @@ class PaymentTests(TestCase):
         batch=DebtBatch.objects.create(site=a.site,token=uuid4(),creator_name='test')
         return Debt.objects.create(batch=batch,apartment=a,person=p,person_name=p.name,role='tenant',category='dues',description='Test aidatı',issued_on=day,due_on=day,amount=amount,discount=discount)
     def data(self,amount='50',debts=(),**kwargs):
-        return dict(token=str(uuid4()),amount=amount,paid_on=str(self.today),method='transfer',reference='ABC',description='Test ödeme',debts=[str(d.pk) for d in debts])|kwargs
+        return dict(token=str(uuid4()),amount=amount,paid_on=str(self.today),method='transfer',treasury_account=self.bank.pk,reference='ABC',description='Test ödeme',debts=[str(d.pk) for d in debts])|kwargs
     def pay(self,data):
         r=self.client.post(self.url,data); self.assertEqual(r.status_code,302,getattr(r,'context',None) and r.context['form'].errors); return Payment.objects.latest('pk')
     def remaining(self,d): return debt_rows(site_debts(self.site)).get(pk=d.pk).remaining

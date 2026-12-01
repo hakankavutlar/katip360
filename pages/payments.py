@@ -49,15 +49,16 @@ def create(request,number,person_id):
                 if previous: return redirect('payment_detail',payment_id=previous.pk)
         debts=list(open_debts(request.site,apartment,person))
         selected=request.GET.get('borc')
-        form=PaymentForm(request.POST if request.method=='POST' else None,debts=debts,selected=[selected] if selected else None)
+        form=PaymentForm(request.POST if request.method=='POST' else None,debts=debts,site=request.site,selected=[selected] if selected else None)
         if request.method=='POST' and form.is_valid():
             data=form.cleaned_data; day=data['paid_on']
             targets=[d for d in debts if str(d.pk) in data['debts']]
             if day<timezone.localdate() and not history_unlocked(request): form.add_error('paid_on','Geçmiş işlem kilidini Ayarlar bölümünden açın.')
+            elif day<data['treasury_account'].opening_on: form.add_error('treasury_account','Ödeme hesap açılışından önce olamaz.')
             elif any(d.issued_on>day for d in targets): form.add_error('debts','Ödeme tarihinde henüz oluşturulmamış borç seçilemez. Daha sonra avans olarak kullanabilirsiniz.')
             elif site_payments(request.site).filter(apartment=apartment,token=data['token']).exists(): form.add_error(None,'Bu işlem anahtarı daha önce kullanıldı. Sayfayı yeniden açın.')
             else:
-                p=Payment.objects.create(apartment=apartment,person=person,person_name=person.name,amount=data['amount'],paid_on=day,method=data['method'],reference=data['reference'],description=data['description'],token=data['token'],created_by=request.user,creator_name=request.user.get_username())
+                p=Payment.objects.create(apartment=apartment,person=person,person_name=person.name,amount=data['amount'],treasury_account=data['treasury_account'],paid_on=day,method=data['method'],reference=data['reference'],description=data['description'],token=data['token'],created_by=request.user,creator_name=request.user.get_username())
                 distribute(p,targets,p.amount,day,request.user)
                 return redirect('payment_detail',payment_id=p.pk)
     return render(request,'pages/payment_form.html',dict(active='payments',page_title='Yeni tahsilat',form=form,apartment=apartment,person=person))

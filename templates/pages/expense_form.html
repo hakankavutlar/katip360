@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="text-link back" href="{% if expense %}{% url 'expense_detail' expense.pk %}{% else %}{% url 'expenses' %}{% endif %}">← Geri dön</a>
+<section class="page-heading"><div><h1>{{ heading }}</h1>{% if expense %}<p>{{ expense.description }} · {{ expense.supplier }} · Gider #{{ expense.pk }}</p>{% endif %}</div></section>
+<section class="panel">{% if cancel_warning %}<p>İşlem silinmez; gerekçesiyle birlikte iptal edilir. Bu işlem gerçek banka iadesi yapmaz.</p>{% endif %}<form class="stack-form" method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<div class="form-actions"><button class="button" type="submit">{{ submit }}</button><a class="button secondary" href="{% if expense %}{% url 'expense_detail' expense.pk %}{% else %}{% url 'expenses' %}{% endif %}">Vazgeç</a></div></form></section>
+{% endblock %}

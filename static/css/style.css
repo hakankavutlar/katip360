@@ -27,3 +27,9 @@ main > .panel + .panel {margin-top:16px;}
 
 /* V0.7: hesap ekstresi */
 .statement-description{white-space:normal;min-width:170px;max-width:300px;overflow-wrap:anywhere}.statement-table td:nth-child(n+4),.statement-table th:nth-child(n+4){text-align:right;font-variant-numeric:tabular-nums}.statement-total{font-weight:700;background:#f0f3f5}.statement-metrics{margin-top:16px}.statement-panel{margin-bottom:12px}
+
+/* V0.8 gider yönetimi */
+.expense-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:12px 0 20px}
+.expense-filters label{display:flex;flex-direction:column;gap:5px;font-size:13px;min-width:140px;flex:1}
+.expense-filters input,.expense-filters select{width:100%;min-height:38px;padding:8px;border:1px solid var(--border,#dce3ed);border-radius:8px;background:var(--surface,#fff);color:inherit}
+.expense-filters .button{min-height:38px}

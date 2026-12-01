@@ -1,5 +1,5 @@
 from django.urls import path
-from pages import authentication, dashboard, residents, debts, payments, expenses, vehicles, reports, settings_page, history, documents, resident_columns, statements
+from pages import authentication, dashboard, residents, debts, payments, expenses, vehicles, reports, settings_page, history, documents, resident_columns, statements, treasury
 
 urlpatterns = [
     path("giris/", authentication.SignIn.as_view(), name="login"),
@@ -29,6 +29,21 @@ urlpatterns = [
     path("daireler/<int:number>/ekstreler/", statements.index, name="apartment_statements"),
     path("daireler/<int:number>/ekstreler/<int:person_id>/", statements.detail, name="statement_detail"),
     path("giderler/", expenses.index, name="expenses"),
+    path("giderler/yeni/", expenses.create, name="expense_create"),
+    path("giderler/kategoriler/", expenses.category_add, name="expense_categories"),
+    path("giderler/<int:expense_id>/", expenses.detail, name="expense_detail"),
+    path("giderler/<int:expense_id>/ode/", expenses.pay, name="expense_pay"),
+    path("giderler/<int:expense_id>/iptal/", expenses.cancel, name="expense_cancel"),
+    path("giderler/<int:expense_id>/odeme/<int:payment_id>/iptal/", expenses.cancel, name="expense_payment_cancel"),
+    path("giderler/<int:expense_id>/belge-ekle/", expenses.document_add, name="expense_document_add"),
+    path("giderler/<int:expense_id>/belge/<int:document_id>/", expenses.document_download, name="expense_document_download"),
+    path("kasa/", treasury.index, name="treasury"),
+    path("kasa/yeni/", treasury.create, name="treasury_create"),
+    path("kasa/hesap/<int:account_id>/", treasury.detail, name="treasury_detail"),
+    path("kasa/virman/", treasury.transfer, name="treasury_transfer"),
+    path("kasa/virman/<int:transfer_id>/", treasury.transfer_detail, name="treasury_transfer_detail"),
+    path("kasa/virman/<int:transfer_id>/iptal/", treasury.transfer_cancel, name="treasury_transfer_cancel"),
+    path("kasa/eski/<str:kind>/<int:record_id>/", treasury.assign, name="treasury_assign"),
     path("araclar/", vehicles.index, name="vehicles"),
     path("raporlar/", reports.index, name="reports"),
     path("daireler/<int:number>/gecmis/<str:kind>/<int:record_id>/", history.correct, name="history_correct"),

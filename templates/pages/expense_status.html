@@ -1,0 +1,1 @@
+{% if e.cancelled_at %}<span class="chip neutral">İptal</span>{% elif e.remaining == 0 %}<span class="chip success">Ödendi</span>{% elif e.due_on < today %}<span class="chip danger">Gecikmiş{% if e.paid_amount > 0 %} · Kısmi{% endif %}</span>{% elif e.paid_amount > 0 %}<span class="chip neutral">Kısmi ödeme</span>{% else %}<span class="chip neutral">Ödenmedi</span>{% endif %}

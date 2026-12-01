@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="text-link back" href="{% url 'expenses' %}">← Giderler</a><section class="page-heading"><div><h1>Gider kategorileri</h1><p>Bu apartmana özel yeni kategoriler oluşturun.</p></div></section><section class="panel"><form class="stack-form" method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" class="button">Kategori ekle</button></form></section><section class="panel"><h2>Mevcut kategoriler</h2><div class="table-wrap"><table><tbody>{% for c in categories %}<tr><td>{{ c }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
