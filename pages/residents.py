@@ -9,6 +9,7 @@ from .residence import active_residences, owner_periods, close_owner_periods, re
 from .history_access import history_unlocked
 from .access import manager_required
 from .resident_columns import preferences, column_specs
+from .debt_service import balances, site_debts, money, ZERO
 from .resident_forms import ApartmentForm, AssignmentForm, EndForm, PersonForm
 
 
@@ -21,7 +22,9 @@ def apartments(request):
     return Apartment.objects.filter(site=request.site).prefetch_related(Prefetch('occupancies', queryset=active_people(request.site), to_attr='current_people'))
 
 
-def row_for(apartment):
+def row_for(apartment, balance=None):
+    balance = balance or {}
+    total, late = balance.get("total", ZERO), balance.get("late", ZERO)
     people = apartment.current_people
     owners = [p for p in people if p.role == Occupancy.Role.OWNER]
     tenants = [p for p in people if p.role == Occupancy.Role.TENANT]
@@ -37,7 +40,7 @@ def row_for(apartment):
     return {'number':apartment.number, 'name':', '.join(p.person.name for p in residents) or '—',
             'owner_name':', '.join(p.person.name for p in owners) or '—',
             'role':'Kiracı' if tenants else ('Ev sahibi' if residents else 'Boş'),
-            'debt_text':'—','status':'Finans modülü bekleniyor','tone':'neutral','people':people,
+            'debt_text':money(total),'status':'Gecikmiş borç' if late else ('Borç var' if total else 'Borç yok'),'tone':'danger' if late else ('warning' if total else 'success'),'late_text':money(late),'people':people,
             'owner_since':dates(p.started_on for p in owners), 'resident_since':dates(resident_dates),
             'owner_phone':contacts(owners, 'phone'), 'owner_email':contacts(owners, 'email'),
             'resident_phone':contacts(residents, 'phone'), 'resident_email':contacts(residents, 'email'),
@@ -46,7 +49,8 @@ def row_for(apartment):
 
 def index(request):
     query = request.GET.get('q', '').strip().casefold()
-    rows = [row_for(a) for a in apartments(request)]
+    totals = balances(request.site)
+    rows = [row_for(a, totals.get(a.pk)) for a in apartments(request)]
     if query:
         rows = [r for r in rows if query in f"daire {r['number']}" or any(query in p.person.name.casefold() for p in r['people'])]
     order, visible = preferences(request)
@@ -64,7 +68,7 @@ def detail(request, number):
     active_ids = set(active_residences(request.site).filter(ownership__apartment=apartment).values_list('pk',flat=True))
     residence_history += [dict(id=p.pk,kind='oturum',name=p.ownership.person.name,role='Ev sahibi',start=p.started_on,end=p.moved_out_on,active=p.pk in active_ids) for p in owner_periods(apartment)]
     residence_history.sort(key=lambda r: (r['active'], r['start'] is not None, r['start'] or today, r['id']), reverse=True)
-    return render(request,'pages/resident_detail.html',{'active':'residents','page_title':f'Daire {number}','apartment':row_for(apartment),'owner_history':history.filter(role='owner'), 'residence_history':residence_history, 'documents':apartment.documents.filter(person__site=request.site).select_related('person'), 'history_unlocked':history_unlocked(request), 'today':today})
+    return render(request,'pages/resident_detail.html',{'active':'residents','page_title':f'Daire {number}','apartment':row_for(apartment, balances(request.site).get(apartment.pk)), 'debts':site_debts(request.site).filter(apartment=apartment).select_related('person','batch'), 'owner_history':history.filter(role='owner'), 'residence_history':residence_history, 'documents':apartment.documents.filter(person__site=request.site).select_related('person'), 'history_unlocked':history_unlocked(request), 'today':today})
 
 
 def form_page(request, title, form, number=None, note=''):

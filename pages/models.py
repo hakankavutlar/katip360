@@ -101,3 +101,55 @@ class ResidentListPreference(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['user', 'site'], name='unique_resident_list_preference')]
+
+
+class DebtBatch(models.Model):
+    token = models.UUIDField(editable=False)
+    site = models.ForeignKey(Site, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    creator_name = models.CharField(max_length=150)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["site", "token"], name="unique_site_debt_token")]
+
+
+class Debt(models.Model):
+    class Category(models.TextChoices):
+        DUES = 'dues', 'Aidat'
+        FIXTURE = 'fixture', 'Demirbaş'
+        ELECTRIC = 'electric', 'Elektrik'
+        WATER = 'water', 'Su'
+        GAS = 'gas', 'Doğalgaz'
+        FUEL = 'fuel', 'Yakıt'
+        OTHER = 'other', 'Diğer'
+    batch = models.ForeignKey(DebtBatch, on_delete=models.PROTECT, related_name='debts')
+    apartment = models.ForeignKey(Apartment, on_delete=models.PROTECT, related_name='debts')
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name='debts')
+    person_name = models.CharField(max_length=100)
+    role = models.CharField(max_length=10, choices=Occupancy.Role.choices)
+    category = models.CharField(max_length=12, choices=Category.choices)
+    description = models.CharField(max_length=250)
+    issued_on = models.DateField()
+    due_on = models.DateField()
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    discount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    discount_reason = models.CharField(max_length=250, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='cancelled_debts')
+    canceller_name = models.CharField(max_length=150, blank=True)
+    cancellation_reason = models.CharField(max_length=500, blank=True)
+
+    @property
+    def net_amount(self):
+        return self.amount - self.discount
+
+    class Meta:
+        ordering = ['-issued_on', '-pk']
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name='debt_positive_amount'),
+            models.CheckConstraint(condition=Q(discount__gte=0, discount__lte=F('amount')), name='debt_valid_discount'),
+            models.CheckConstraint(condition=Q(due_on__gte=F('issued_on')), name='debt_valid_dates'),
+            models.UniqueConstraint(fields=['batch','apartment'], name='debt_one_per_batch_apartment'),
+        ]
+        indexes = [models.Index(fields=['apartment','cancelled_at','due_on'], name='debt_apt_status_due_idx')]

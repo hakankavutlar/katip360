@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="text-link back" href="{% url 'debts' %}">← Borçlara dön</a><section class="page-heading"><div><h1>Borcu iptal et</h1><p>Daire {{ debt.apartment.number }} · {{ debt.person_name }} · {{ debt.description }} · {{ debt.net_amount|floatformat:2 }} TL</p></div></section>
+<section class="panel info edit-panel">{% if debt.cancelled_at %}<p>Bu borç zaten iptal edilmiş.</p>{% else %}<p>İptal işlemi kaydı silmez. Borç tutarı açık bakiyeden çıkar ve gerekçe ile kullanıcı saklanır.</p><form method="post">{% csrf_token %}{{ form.as_p }}<div class="form-actions"><button class="button" type="submit">Borcu iptal et</button><a class="button secondary" href="{% url 'debts' %}">Vazgeç</a></div></form>{% endif %}</section>
+{% endblock %}
