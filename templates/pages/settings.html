@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">YÖNETİM / AYARLAR</p><h1>Ayarlar</h1><p>Apartman bilgileri, kullanıcı yetkileri ve bildirim tercihleri.</p></div></section>
+<section class="panel info"><h2>Geçmiş Bilgileri Değiştirme</h2><p>Malik ve oturan kişi kayıtlarının tarihlerini ve ilişki kişisini düzeltmek için özel şifreyle geçici erişim açın. Her düzeltme kayıt altına alınır.</p>{% if can_edit %}<p><span class="chip {% if history_unlocked %}success{% else %}neutral{% endif %}">{% if history_unlocked %}Açık{% else %}Kilitli{% endif %}</span></p><a class="button" href="{% url 'history_settings' %}">Geçmiş Bilgileri Değiştirme</a>{% else %}<p>Yalnızca yöneticiler kullanabilir.</p>{% endif %}</section>
+{% endblock %}

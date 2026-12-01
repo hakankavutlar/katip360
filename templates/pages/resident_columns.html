@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">YÖNETİM / DAİRELER</p><h1>Tablo özellikleri</h1><p>Daire listesinde görmek istediğiniz bilgileri seçin ve sıralayın.</p></div>
+  <a class="button secondary" href="{{ back_url }}">← Daire listesine dön</a>
+</section>
+<section class="panel column-panel">
+  <div class="panel-header"><div><h2>Sütunlar</h2><p>Ayarlar yalnızca hesabınız ve seçili apartman için kaydedilir.</p></div><span class="chip neutral" id="column-count" aria-live="polite"></span></div>
+  <form method="post" id="column-form" class="column-form">
+    {% csrf_token %}<input type="hidden" name="q" value="{{ query }}">
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <p class="muted">İşaretli sütunlar gösterilir. Tutamacı sürükleyin veya yukarı/aşağı oklarını kullanın. İşlem sütunu her zaman en sağda kalır.</p>
+    <div class="column-toolbar" hidden id="column-tools"><button type="button" class="button secondary" id="select-all-columns">Tümünü seç</button><button type="button" class="button secondary" id="clear-columns">Seçimi temizle</button></div>
+    <ol id="column-list" class="column-list">
+    {% for col in columns %}<li class="column-item" data-key="{{ col.key }}">
+      <input type="hidden" name="column_order" value="{{ col.key }}">
+      <span class="column-handle" draggable="true" aria-hidden="true" title="Sürükleyerek sırala">⠿</span>
+      <label><input type="checkbox" name="visible_columns" value="{{ col.key }}" {% if col.visible %}checked{% endif %}><span>{{ col.label }}</span></label>
+      <div class="column-move"><button type="button" class="column-up" aria-label="{{ col.label }} yukarı taşı">↑</button><button type="button" class="column-down" aria-label="{{ col.label }} aşağı taşı">↓</button></div>
+    </li>{% endfor %}
+    </ol>
+    <noscript><p class="muted">Sürükleme ve sıralama için JavaScript etkin olmalıdır. Sütun seçimi JavaScript olmadan da kaydedilebilir.</p></noscript>
+    <p class="muted">Kalan borç, finans modülü tamamlanana kadar boş (—) gösterilir.</p>
+    <div class="form-actions"><button class="button" type="submit" name="action" value="save">Kaydet</button><a class="button secondary" href="{{ back_url }}">Vazgeç</a><button class="button secondary" type="submit" name="action" value="reset" id="reset-columns">Varsayılana dön</button></div>
+    <p class="column-announcement" id="column-announcement" aria-live="polite"></p>
+  </form>
+</section>
+<script src="{% static 'js/resident_columns.js' %}" defer></script>
+{% endblock %}
