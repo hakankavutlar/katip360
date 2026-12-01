@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if apartment %}<a class="text-link back" href="{% url 'resident_detail' apartment.number %}">← Daire detayına dön</a>{% endif %}
+<section class="page-heading"><div><p class="eyebrow">FİNANS</p><h1>Hesap ekstreleri</h1><p>{% if apartment %}Daire {{ apartment.number }} · {% endif %}Güncel ve eski sakinlerin hesap hareketlerini inceleyin.</p></div></section>
+<section class="panel"><div class="panel-header"><h2>Hesap seçin</h2><form method="get" class="search"><input name="q" value="{{ query }}" placeholder="Kişi veya daire no" aria-label="Kişi veya daire no"><button class="button">Ara</button></form></div>
+<div class="table-wrap"><table><thead><tr><th>Daire</th><th>Kişi</th><th>İşlem</th></tr></thead><tbody>{% for a,p in accounts %}<tr><td><a class="text-link" href="{% url 'resident_detail' a.number %}">Daire {{ a.number }}</a></td><td>{{ p.name }}</td><td><a class="button secondary" href="{% url 'statement_detail' a.number p.pk %}">Ekstreyi aç</a></td></tr>{% empty %}<tr><td colspan="3">Hesap bulunamadı.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

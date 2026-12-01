@@ -19,3 +19,11 @@ main > .panel + .panel {margin-top:16px;}
 
 /* V0.5: borç listesi */
 .debt-filters{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;padding:0 19px 18px}.debt-filters label{display:grid;gap:5px;color:var(--muted);font-size:12px}.debt-filters input,.debt-filters select{max-width:190px;padding:8px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--text);font:inherit}.debt-filters input[type=number]{width:90px}.debt-filters .text-link{align-self:center}.metrics .metric>strong{white-space:normal;overflow-wrap:anywhere}
+
+/* V0.6 tahsilat formları */
+.payment-form input[type=checkbox]{width:auto;min-height:0;margin-right:8px;accent-color:var(--primary,#2563eb)}
+.payment-form div[id$='-debts'] label,.payment-form #id_debts label{display:flex;align-items:center;padding:8px 0;font-weight:400}
+.payment-form #id_debts{padding:8px 12px;border:1px solid #dce2ea;border-radius:8px;max-height:320px;overflow:auto}
+
+/* V0.7: hesap ekstresi */
+.statement-description{white-space:normal;min-width:170px;max-width:300px;overflow-wrap:anywhere}.statement-table td:nth-child(n+4),.statement-table th:nth-child(n+4){text-align:right;font-variant-numeric:tabular-nums}.statement-total{font-weight:700;background:#f0f3f5}.statement-metrics{margin-top:16px}.statement-panel{margin-bottom:12px}

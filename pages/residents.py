@@ -9,6 +9,7 @@ from .residence import active_residences, owner_periods, close_owner_periods, re
 from .history_access import history_unlocked
 from .access import manager_required
 from .resident_columns import preferences, column_specs
+from .payment_service import debt_rows, payment_rows, site_payments
 from .debt_service import balances, site_debts, money, ZERO
 from .resident_forms import ApartmentForm, AssignmentForm, EndForm, PersonForm
 
@@ -68,7 +69,7 @@ def detail(request, number):
     active_ids = set(active_residences(request.site).filter(ownership__apartment=apartment).values_list('pk',flat=True))
     residence_history += [dict(id=p.pk,kind='oturum',name=p.ownership.person.name,role='Ev sahibi',start=p.started_on,end=p.moved_out_on,active=p.pk in active_ids) for p in owner_periods(apartment)]
     residence_history.sort(key=lambda r: (r['active'], r['start'] is not None, r['start'] or today, r['id']), reverse=True)
-    return render(request,'pages/resident_detail.html',{'active':'residents','page_title':f'Daire {number}','apartment':row_for(apartment, balances(request.site).get(apartment.pk)), 'debts':site_debts(request.site).filter(apartment=apartment).select_related('person','batch'), 'owner_history':history.filter(role='owner'), 'residence_history':residence_history, 'documents':apartment.documents.filter(person__site=request.site).select_related('person'), 'history_unlocked':history_unlocked(request), 'today':today})
+    return render(request,'pages/resident_detail.html',{'active':'residents','page_title':f'Daire {number}','apartment':row_for(apartment, balances(request.site).get(apartment.pk)), 'debts':debt_rows(site_debts(request.site).filter(apartment=apartment).select_related('person','batch')), 'payments':payment_rows(site_payments(request.site).filter(apartment=apartment).select_related('person','apartment')), 'owner_history':history.filter(role='owner'), 'residence_history':residence_history, 'documents':apartment.documents.filter(person__site=request.site).select_related('person'), 'history_unlocked':history_unlocked(request), 'today':today})
 
 
 def form_page(request, title, form, number=None, note=''):

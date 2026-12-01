@@ -1,5 +1,5 @@
 from django.urls import path
-from pages import authentication, dashboard, residents, debts, payments, expenses, vehicles, reports, settings_page, history, documents, resident_columns
+from pages import authentication, dashboard, residents, debts, payments, expenses, vehicles, reports, settings_page, history, documents, resident_columns, statements
 
 urlpatterns = [
     path("giris/", authentication.SignIn.as_view(), name="login"),
@@ -19,6 +19,15 @@ urlpatterns = [
     path("daireler/<int:number>/borc-ekle/", debts.create, name="apartment_debt_create"),
     path("borclar/<int:debt_id>/iptal/", debts.cancel, name="debt_cancel"),
     path("odemeler/", payments.index, name="payments"),
+    path("odemeler/yeni/", payments.choose, name="payment_choose"),
+    path("daireler/<int:number>/odeme-ekle/", payments.choose, name="apartment_payment_choose"),
+    path("daireler/<int:number>/odeme-ekle/<int:person_id>/", payments.create, name="payment_create"),
+    path("odemeler/<int:payment_id>/", payments.detail, name="payment_detail"),
+    path("odemeler/<int:payment_id>/avans/", payments.apply_credit, name="payment_credit"),
+    path("odemeler/<int:payment_id>/iptal/", payments.cancel, name="payment_cancel"),
+    path("ekstreler/", statements.index, name="statements"),
+    path("daireler/<int:number>/ekstreler/", statements.index, name="apartment_statements"),
+    path("daireler/<int:number>/ekstreler/<int:person_id>/", statements.detail, name="statement_detail"),
     path("giderler/", expenses.index, name="expenses"),
     path("araclar/", vehicles.index, name="vehicles"),
     path("raporlar/", reports.index, name="reports"),

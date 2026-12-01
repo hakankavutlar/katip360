@@ -153,3 +153,46 @@ class Debt(models.Model):
             models.UniqueConstraint(fields=['batch','apartment'], name='debt_one_per_batch_apartment'),
         ]
         indexes = [models.Index(fields=['apartment','cancelled_at','due_on'], name='debt_apt_status_due_idx')]
+
+
+class Payment(models.Model):
+    class Method(models.TextChoices):
+        CASH = 'cash', 'Nakit'
+        TRANSFER = 'transfer', 'Havale / EFT / FAST'
+        CARD = 'card', 'Kart'
+        OTHER = 'other', 'Diğer'
+    token = models.UUIDField(editable=False)
+    apartment = models.ForeignKey(Apartment, on_delete=models.PROTECT, related_name='payments')
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name='payments')
+    person_name = models.CharField(max_length=100)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    paid_on = models.DateField()
+    method = models.CharField(max_length=12, choices=Method.choices)
+    reference = models.CharField(max_length=100, blank=True)
+    description = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='created_payments')
+    creator_name = models.CharField(max_length=150)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='cancelled_payments')
+    canceller_name = models.CharField(max_length=150, blank=True)
+    cancellation_reason = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ['-paid_on', '-pk']
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name='payment_positive_amount'), models.UniqueConstraint(fields=['apartment','token'], name='unique_apartment_payment_token')]
+        indexes = [models.Index(fields=['apartment','person','cancelled_at'], name='payment_account_status_idx')]
+
+
+class PaymentAllocation(models.Model):
+    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name='allocations')
+    debt = models.ForeignKey(Debt, on_delete=models.PROTECT, related_name='allocations')
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    applied_on = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    creator_name = models.CharField(max_length=150)
+
+    class Meta:
+        ordering = ['pk']
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name='allocation_positive_amount')]

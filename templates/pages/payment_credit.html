@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading"><div><h1>Avansı kullan</h1><p>Daire {{ payment.apartment.number }} · {{ payment.person_name }} · {{ payment.credit_amount|floatformat:2 }} TL kullanılabilir.</p></div></section><section class="panel"><p>Seçilen açık borçlar en eski vadeden başlayarak kapatılır. Yeni para girişi oluşmaz.</p><form method="post" class="stack-form payment-form">{% csrf_token %}{{ form.as_p }}<button class="button">Avansı dağıt</button> <a class="button secondary" href="{% url 'payment_detail' payment.pk %}">Vazgeç</a></form></section>
+{% endblock %}

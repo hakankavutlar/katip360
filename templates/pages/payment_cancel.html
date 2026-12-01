@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading"><div><h1>Tahsilatı iptal et</h1><p>Daire {{ payment.apartment.number }} · {{ payment.person_name }} · {{ payment.amount|floatformat:2 }} TL</p></div></section><section class="panel"><p>Bu tahsilatın tüm borç eşleştirmeleri ve kullanılmamış avansı geçersiz olur. Borç bakiyeleri yeniden hesaplanır. Kayıt silinmez. Bu işlem banka üzerinden para iadesi yapmaz.</p><form method="post" class="stack-form">{% csrf_token %}{{ form.as_p }}<button class="button danger">Tahsilatı iptal et</button> <a class="button secondary" href="{% url 'payment_detail' payment.pk %}">Vazgeç</a></form></section>
+{% endblock %}

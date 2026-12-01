@@ -1,4 +1,4 @@
-"""Borçların hesaplanması ve borçlu seçimi. Ödeme modülü V0.6'da bağlanacaktır."""
+"""Borçların hesaplanması ve borçlu seçimi."""
 from decimal import Decimal
 from django.db.models import Q, F, Sum, Min
 from django.utils import timezone, formats
@@ -17,11 +17,15 @@ def site_debts(site):
 
 def balances(site):
     today = timezone.localdate()
-    rows = site_debts(site).filter(cancelled_at__isnull=True).values('apartment_id').annotate(
-        total=Sum(F('amount') - F('discount')),
-        late=Sum(F('amount') - F('discount'), filter=Q(due_on__lt=today)),
-        oldest=Min('due_on', filter=Q(due_on__lt=today, amount__gt=F('discount'))))
-    return {r['apartment_id']: {'total':r['total'] or ZERO, 'late':r['late'] or ZERO, 'oldest':r['oldest']} for r in rows}
+    from .payment_service import debt_rows
+    result = {}
+    for d in debt_rows(site_debts(site).filter(cancelled_at__isnull=True)):
+        row = result.setdefault(d.apartment_id, {'total':ZERO,'late':ZERO,'oldest':None})
+        row['total'] += d.remaining
+        if d.remaining > ZERO and d.due_on < today:
+            row['late'] += d.remaining
+            row['oldest'] = min(row['oldest'],d.due_on) if row['oldest'] else d.due_on
+    return result
 
 
 def recipients(site, day, target, apartment_ids):

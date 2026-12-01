@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="text-link back" href="{% url 'payments' %}">← Ödemeler</a><section class="page-heading"><div><h1>Tahsilat yapılacak kişi</h1><p>Eski sakinler dahil, daire ve kişi bazında bir hesap seçin.</p></div></section>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Daire</th><th>Kişi</th><th>İşlem</th></tr></thead><tbody>{% for a,p in accounts %}<tr><td>{{ a.number }}</td><td>{{ p.name }}</td><td><a class="button secondary" href="{% url 'payment_create' a.number p.pk %}">Ödeme al</a></td></tr>{% empty %}<tr><td colspan="3">Kayıtlı kişi bulunamadı.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

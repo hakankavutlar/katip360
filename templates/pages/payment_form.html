@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="text-link back" href="{% url 'apartment_payment_choose' apartment.number %}">← Kişi seçimi</a><section class="page-heading"><div><h1>Yeni tahsilat</h1><p>Daire {{ apartment.number }} · {{ person.name }}</p></div></section>
+<section class="panel"><p>Seçilen borçlar en eski vadeden başlayarak kapatılır. Artan tutar, bu kişinin bu dairedeki avansı olarak saklanır. Hiç borç seçmezseniz tutarın tamamı avans olur.</p><form method="post" class="stack-form payment-form">{% csrf_token %}{{ form.as_p }}<div class="form-actions"><button class="button" type="submit">Tahsilatı kaydet</button><a class="button secondary" href="{% url 'payments' %}">Vazgeç</a></div></form></section>
+{% endblock %}

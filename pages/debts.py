@@ -9,6 +9,7 @@ from .access import manager_required
 from .history_access import history_unlocked
 from .models import Apartment, Debt, DebtBatch, Site, Occupancy
 from .debt_forms import DebtForm, CancelDebtForm
+from .payment_service import debt_rows
 from .debt_service import site_debts, recipients, money, ZERO
 
 
@@ -21,14 +22,16 @@ def index(request):
     if query: qs=qs.filter(Q(person_name__icontains=query)|Q(description__icontains=query)|Q(person__name__icontains=query))
     category=request.GET.get('kategori','')
     if category in Debt.Category.values: qs=qs.filter(category=category)
+    qs=debt_rows(qs)
     status=request.GET.get('durum','')
     today=timezone.localdate()
-    if status=='late': qs=qs.filter(cancelled_at__isnull=True,due_on__lt=today,amount__gt=F('discount'))
-    elif status=='open': qs=qs.filter(cancelled_at__isnull=True,amount__gt=F('discount'))
+    if status=='late': qs=qs.filter(cancelled_at__isnull=True,due_on__lt=today,remaining__gt=0)
+    elif status=='open': qs=qs.filter(cancelled_at__isnull=True,remaining__gt=0)
+    elif status=='paid': qs=qs.filter(cancelled_at__isnull=True,remaining=0)
     elif status=='cancelled': qs=qs.filter(cancelled_at__isnull=False)
     rows=list(qs)
     active=[d for d in rows if not d.cancelled_at]
-    return render(request,'pages/debts.html',dict(active='debts',page_title='Borçlar',debts=rows,today=today,number=number,query=query,category=category,status=status,categories=Debt.Category.choices,total=money(sum((d.net_amount for d in active),ZERO)),late=money(sum((d.net_amount for d in active if d.due_on<today),ZERO)),discount_total=money(sum((d.discount for d in active),ZERO))))
+    return render(request,'pages/debts.html',dict(active='debts',page_title='Borçlar',debts=rows,today=today,number=number,query=query,category=category,status=status,categories=Debt.Category.choices,total=money(sum((d.remaining for d in active),ZERO)),late=money(sum((d.remaining for d in active if d.due_on<today),ZERO)),discount_total=money(sum((d.discount for d in active),ZERO))))
 
 
 def signature_data(data, targets, skipped, request):
@@ -82,7 +85,11 @@ def cancel(request,debt_id):
     form=CancelDebtForm(request.POST if request.method=='POST' else None)
     if request.method=='POST' and form.is_valid():
         with transaction.atomic():
+            Site.objects.select_for_update().get(pk=request.site.pk)
             debt=get_object_or_404(site_debts(request.site).select_for_update(),pk=debt_id)
+            if debt.allocations.filter(payment__cancelled_at__isnull=True).exists():
+                form.add_error(None,"Bu borca bağlı aktif tahsilat var. Önce ilgili tahsilatı iptal edin; diğer borçlara etkisini kontrol edin.")
+                return render(request,"pages/debt_cancel.html",dict(active="debts",page_title="Borcu iptal et",debt=debt,form=form))
             if not debt.cancelled_at:
                 debt.cancelled_at=timezone.now(); debt.cancelled_by=request.user; debt.canceller_name=request.user.get_username(); debt.cancellation_reason=form.cleaned_data['reason']
                 debt.save(update_fields=['cancelled_at','cancelled_by','canceller_name','cancellation_reason'])
